@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { avisarNovoPedido, avisarStatusPedido } from "@/lib/avisos-email";
 import { pool } from "@/lib/db";
 import { comissaoDe } from "@/lib/dinheiro";
 import { ehEquipe } from "@/lib/papeis";
@@ -77,6 +78,7 @@ export async function criarPedido(_: ResultadoPedido, data: FormData): Promise<R
   } finally {
     client.release();
   }
+  avisarNovoPedido({ id: pedidoId, revendedor: user.name, cliente: clienteNome, total });
   revalidatePath("/painel", "layout");
   redirect(`/painel/pedidos/${pedidoId}?novo=1`);
 }
@@ -89,15 +91,17 @@ export async function mudarStatusPedido(id: string, status: string) {
   const equipe = ehEquipe(user.role);
   if (!equipe && status !== "cancelado") return;
 
-  await pool.query(
+  const r = await pool.query(
     `update pedido
         set status = $2,
             entregue_em = case when $2 = 'entregue' then now() else null end,
             updated_at = now()
       where id = $1
         and pagamento_id is null
+        and status <> $2
         and ($3 or (revendedor_id = $4 and status = 'recebido'))`,
     [id, status, equipe, user.id],
   );
+  if (r.rowCount && equipe) avisarStatusPedido(id, status as StatusPedido);
   revalidatePath("/painel", "layout");
 }

@@ -85,19 +85,28 @@ export function Acoes({ id, nome, whatsapp, email, status: statusInicial, temAce
           {resultado.erro}
         </p>
       )}
-      {resultado.link && <LinkDeSenha link={resultado.link} whatsapp={whatsapp} nome={primeiroNome} />}
+      {resultado.link && (
+        <LinkDeSenha link={resultado.link} whatsapp={whatsapp} nome={primeiroNome} enviadoPara={resultado.enviadoPara} />
+      )}
     </>
   );
 }
 
-function LinkDeSenha({ link, whatsapp, nome }: { link: string; whatsapp: string; nome: string }) {
+function LinkDeSenha({ link, whatsapp, nome, enviadoPara }: { link: string; whatsapp: string; nome: string; enviadoPara?: string }) {
   const [copiado, setCopiado] = useState(false);
   const mensagem =
     `Oi, ${nome}! Seu acesso ao painel de revendedor(a) da !Creative está pronto. ` +
     `Crie sua senha por este link (vale 7 dias):\n${link}`;
   return (
     <div className="pn-item__extra pn-link" role="status">
-      <strong>Acesso pronto. Mande este link para a pessoa criar a senha (vale 7 dias):</strong>
+      {enviadoPara ? (
+        <strong>
+          Acesso pronto! Mandamos o convite por e-mail para {enviadoPara}. Se quiser, mande também pelo WhatsApp (o link
+          vale 7 dias):
+        </strong>
+      ) : (
+        <strong>Acesso pronto. Mande este link para a pessoa criar a senha (vale 7 dias):</strong>
+      )}
       <code>{link}</code>
       <div className="pn-link__acoes">
         <a className="pn-btn pn-btn--whats" href={linkWhatsPara(whatsapp, mensagem)} target="_blank" rel="noreferrer">

@@ -4,11 +4,29 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { criarLinkDeSenha } from "@/lib/convite";
 import { pool } from "@/lib/db";
+import { enviarEmail } from "@/lib/email";
 import { exigirEquipe } from "@/lib/sessao";
 
 const STATUS = ["novo", "contatado", "aprovado", "recusado"] as const;
 
-export type ResultadoAcesso = { link?: string; erro?: string };
+// enviadoPara: e-mail para onde o convite foi mandado (vazio se não deu).
+export type ResultadoAcesso = { link?: string; erro?: string; enviadoPara?: string };
+
+async function mandarConvite(email: string, nome: string, link: string) {
+  const ok = await enviarEmail({
+    para: email,
+    assunto: "Seu acesso ao painel de revendedor(a) !Creative",
+    titulo: "Bem-vindo(a) à !Creative!",
+    paragrafos: [
+      `Oi, ${nome.split(" ")[0]}!`,
+      "Seu cadastro de revendedor(a) foi aprovado. No painel você registra pedidos, acompanha suas comissões e baixa os catálogos e artes para divulgar.",
+      "Para começar, crie sua senha pelo botão abaixo. O link vale por 7 dias.",
+    ],
+    botao: { texto: "Criar minha senha", url: link },
+    nota: `Depois é só entrar com este e-mail (${email}).`,
+  });
+  return ok ? email : undefined;
+}
 
 export async function mudarStatus(id: string, status: string) {
   await exigirEquipe();
@@ -63,17 +81,21 @@ export async function aprovarCadastro(_: ResultadoAcesso, data: FormData): Promi
   // Sem revalidar aqui: o cadastro sairia da lista "Novos" na hora e levaria
   // junto o link que a equipe ainda precisa enviar. A lista atualiza na
   // próxima navegação.
-  return { link: await criarLinkDeSenha(userId) };
+  const link = await criarLinkDeSenha(userId);
+  return { link, enviadoPara: await mandarConvite(email, cadastro.nome, link) };
 }
 
 // Link novo para quem perdeu o primeiro ou esqueceu a senha.
 export async function novoLinkDeAcesso(_: ResultadoAcesso, data: FormData): Promise<ResultadoAcesso> {
   await exigirEquipe();
-  const { rows } = await pool.query<{ user_id: string | null }>(
-    `select user_id from cadastro_revenda where id = $1`,
+  const { rows } = await pool.query<{ user_id: string | null; email: string; nome: string }>(
+    `select c.user_id, u.email, u.name as nome
+       from cadastro_revenda c join "user" u on u.id = c.user_id
+      where c.id = $1`,
     [String(data.get("id") ?? "")],
   );
-  const userId = rows[0]?.user_id;
-  if (!userId) return { erro: "Esse cadastro ainda não tem acesso criado." };
-  return { link: await criarLinkDeSenha(userId) };
+  const conta = rows[0];
+  if (!conta?.user_id) return { erro: "Esse cadastro ainda não tem acesso criado." };
+  const link = await criarLinkDeSenha(conta.user_id);
+  return { link, enviadoPara: await mandarConvite(conta.email, conta.nome, link) };
 }

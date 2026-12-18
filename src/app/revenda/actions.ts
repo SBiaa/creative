@@ -1,5 +1,6 @@
 "use server";
 
+import { avisarNovoCadastro } from "@/lib/avisos-email";
 import { pool } from "@/lib/db";
 
 export type ResultadoCadastro = { ok: true } | { ok: false; erro: string };
@@ -43,6 +44,7 @@ export async function salvarCadastro(data: FormData): Promise<ResultadoCadastro>
        values ($1, $2, $3, nullif($4, ''), $5)`,
       [nome, whatsapp, cidade, email, origem],
     );
+    avisarNovoCadastro({ nome, cidade, whatsapp, email });
   }
   return { ok: true };
 }

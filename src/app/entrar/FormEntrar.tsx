@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { whatsappLink } from "@/lib/site";
 
 export function FormEntrar() {
   const router = useRouter();
@@ -51,11 +51,7 @@ export function FormEntrar() {
         {enviando ? "Entrando…" : "Entrar"}
       </button>
       <p className="pn-entrar__rodape">
-        Esqueceu a senha?{" "}
-        <a href={whatsappLink("Oi! Esqueci minha senha do painel da !Creative.")}>
-          Fala com a gente no WhatsApp
-        </a>{" "}
-        que mandamos um link novo.
+        <Link href="/esqueci-senha">Esqueci minha senha</Link>
       </p>
     </form>
   );

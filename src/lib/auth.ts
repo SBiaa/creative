@@ -4,6 +4,7 @@ import { admin } from "better-auth/plugins/admin";
 import { adminAc, defaultStatements, userAc } from "better-auth/plugins/admin/access";
 import { createAccessControl } from "better-auth/plugins/access";
 import { pool } from "./db";
+import { enviarEmail } from "./email";
 
 // Papéis do painel (ver lib/papeis.ts). Só "admin" mexe em contas pelo
 // Better Auth; o que equipe e revendedor podem ver é checado nas páginas.
@@ -36,6 +37,22 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
+    // "Esqueci minha senha": o link leva para a mesma tela de criar senha.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    sendResetPassword: async ({ user, url, token }) => {
+      const link = `${new URL(url).origin}/definir-senha?token=${token}`;
+      await enviarEmail({
+        para: user.email,
+        assunto: "Trocar sua senha do painel !Creative",
+        titulo: "Vamos criar uma senha nova",
+        paragrafos: [
+          `Oi, ${user.name.split(" ")[0]}!`,
+          "Alguém pediu para trocar a senha do seu acesso ao painel da !Creative. Clique no botão para criar uma senha nova. O link vale por 1 hora.",
+        ],
+        botao: { texto: "Criar senha nova", url: link },
+        nota: "Se não foi você, pode ignorar este e-mail: sua senha continua a mesma.",
+      });
+    },
   },
   session: {
     // Cookie assinado evita uma ida ao banco a cada página.

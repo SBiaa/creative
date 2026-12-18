@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { avisarNovaConversa, avisarResposta } from "@/lib/avisos-email";
 import { pool } from "@/lib/db";
 import { marcarLido } from "@/lib/leitura";
-import { TIPOS_CONVERSA } from "@/lib/mensagens";
+import { TIPOS_CONVERSA, type TipoConversa } from "@/lib/mensagens";
 import { ehEquipe } from "@/lib/papeis";
 import { exigirEquipe, exigirSessao } from "@/lib/sessao";
 
@@ -43,6 +44,7 @@ export async function novaConversa(_: EstadoMensagem, form: FormData): Promise<E
     cliente.release();
   }
   await marcarLido(user.id, `conversa:${id}`);
+  avisarNovaConversa({ id, revendedor: user.name, tipo: tipo as TipoConversa, assunto, texto });
   revalidatePath("/painel", "layout");
   redirect(`/painel/mensagens/${id}`);
 }
@@ -65,6 +67,7 @@ export async function responder(_: EstadoMensagem, form: FormData): Promise<Esta
   );
   await pool.query(`update conversa set status = $2, updated_at = now() where id = $1`, [id, equipe ? "respondida" : "aberta"]);
   await marcarLido(user.id, `conversa:${id}`);
+  avisarResposta({ conversaId: id, daEquipe: equipe, autor: user.name, texto });
   revalidatePath("/painel", "layout");
   return { ok: true };
 }

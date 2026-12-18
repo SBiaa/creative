@@ -52,7 +52,7 @@ export function FormSenha() {
     if (error) {
       setErro(
         error.code === "INVALID_TOKEN"
-          ? "Esse link já foi usado ou venceu. Peça um novo para a equipe."
+          ? "Esse link já foi usado ou venceu. Peça um novo em “Esqueci minha senha”."
           : error.code === "PASSWORD_TOO_SHORT"
             ? "A senha precisa ter pelo menos 8 caracteres."
             : "Não deu para salvar a senha. Tente de novo.",
