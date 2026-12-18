@@ -32,10 +32,19 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
 async function Topo() {
   const sessao = await getSessao();
   if (!sessao) return null;
-  const itens: ItemMenu[] = [{ href: "/painel", rotulo: "Início" }];
-  if (ehEquipe(sessao.user.role)) {
-    itens.push({ href: "/painel/cadastros", rotulo: "Cadastros" });
-  }
+  const itens: ItemMenu[] = ehEquipe(sessao.user.role)
+    ? [
+        { href: "/painel", rotulo: "Início" },
+        { href: "/painel/cadastros", rotulo: "Cadastros" },
+        { href: "/painel/pedidos", rotulo: "Pedidos" },
+        { href: "/painel/comissoes", rotulo: "Comissões" },
+        { href: "/painel/produtos", rotulo: "Produtos" },
+      ]
+    : [
+        { href: "/painel", rotulo: "Início" },
+        { href: "/painel/pedidos", rotulo: "Meus pedidos" },
+        { href: "/painel/comissoes", rotulo: "Comissões" },
+      ];
   return (
     <>
       <Menu itens={itens} />
