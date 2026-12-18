@@ -6,19 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrar": "tsx --env-file=.env.local scripts/migrar.ts",
+    "criar-admin": "tsx --env-file=.env.local scripts/criar-admin.ts"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.4",
+    "better-auth": "^1.7.30",
     "next": "16.5.2",
+    "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

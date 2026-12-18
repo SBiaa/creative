@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import "@/components/painel/painel.css";
+import { Menu, type ItemMenu } from "@/components/painel/Menu";
+import { Sair } from "@/components/painel/Sair";
+import { ehEquipe } from "@/lib/papeis";
+import { getSessao } from "@/lib/sessao";
+
+export const metadata: Metadata = {
+  title: { default: "Painel !Creative", template: "%s — Painel !Creative" },
+  robots: { index: false },
+};
+
+export default function PainelLayout({ children }: LayoutProps<"/painel">) {
+  return (
+    <div className="pn">
+      <header className="pn-top">
+        <Link href="/painel" className="pn-marca">
+          <span>!</span>Creative
+        </Link>
+        <Suspense fallback={<div className="pn-nav" />}>
+          <Topo />
+        </Suspense>
+      </header>
+      <main className="pn-main">{children}</main>
+    </div>
+  );
+}
+
+// Itens do menu conforme o papel de quem entrou.
+async function Topo() {
+  const sessao = await getSessao();
+  if (!sessao) return null;
+  const itens: ItemMenu[] = [{ href: "/painel", rotulo: "Início" }];
+  if (ehEquipe(sessao.user.role)) {
+    itens.push({ href: "/painel/cadastros", rotulo: "Cadastros" });
+  }
+  return (
+    <>
+      <Menu itens={itens} />
+      <div className="pn-user">
+        <span>{sessao.user.name}</span>
+        <Sair />
+      </div>
+    </>
+  );
+}

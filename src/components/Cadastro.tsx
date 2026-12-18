@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { salvarCadastro } from "@/app/revenda/actions";
 import { site, whatsappLink } from "@/lib/site";
 import { PhotoSlot, Polaroid } from "./ui";
 
 export function Cadastro() {
   const [sent, setSent] = useState(false);
 
-  // Sem backend por enquanto: o cadastro abre o WhatsApp da !Creative já com
-  // os dados preenchidos. Trocar por uma rota/API quando houver CRM ou planilha.
+  // Salva o cadastro no painel e abre o WhatsApp da !Creative já com os dados.
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -19,6 +19,9 @@ export function Cadastro() {
       `Oi! Quero ser revendedor(a) da !Creative e receber o catálogo do mês.\n\n` +
       `Nome: ${nome}\nWhatsApp: ${whatsapp}\nCidade: ${cidade}`;
     window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    data.set("origem", "home");
+    // Se o banco falhar, o WhatsApp já abriu: o contato não se perde.
+    salvarCadastro(data).catch(() => {});
     setSent(true);
   }
 
