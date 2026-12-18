@@ -170,3 +170,23 @@ create table if not exists leitura (
   lido_em  timestamptz not null default now(),
   primary key (user_id, chave)
 );
+
+-- ── Fase 4: blog ──────────────────────────────────────────────────────
+-- publico: 'publico' aparece em /blog; 'revendedores' só no painel.
+-- O conteúdo é HTML já limpo (sanitize-html) quando é salvo.
+create table if not exists post (
+  id            uuid primary key default gen_random_uuid(),
+  slug          text not null unique,
+  titulo        text not null,
+  resumo        text,
+  capa          text,
+  conteudo      text not null default '',
+  publico       text not null default 'publico' check (publico in ('publico', 'revendedores')),
+  status        text not null default 'rascunho' check (status in ('rascunho', 'publicado')),
+  publicado_em  timestamptz,
+  autor_id      text references "user"(id) on delete set null,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+create index if not exists post_lista_idx on post (publico, status, publicado_em desc);

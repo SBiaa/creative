@@ -14,7 +14,6 @@ export default function PainelInicio() {
   );
 }
 
-const EM_BREVE_EQUIPE = [["Blog", "Posts públicos e posts só para revendedores."]] as const;
 
 function Cartao({ href, valor, rotulo, destaque }: { href: string; valor: string | number; rotulo: string; destaque?: boolean }) {
   return (
@@ -103,23 +102,18 @@ async function Inicio() {
         <Cartao href="/painel/cadastros?status=novo" valor={total("novo")} rotulo="cadastros novos" />
         <Cartao href="/painel/mensagens" valor={msg.rows[0].abertas} rotulo="mensagens sem resposta" />
       </div>
-      <h2>Chegando no painel</h2>
-      <EmBreve itens={EM_BREVE_EQUIPE} />
-    </>
-  );
-}
-
-function EmBreve({ itens }: { itens: readonly (readonly [string, string])[] }) {
-  return (
-    <div className="pn-grid">
-      {itens.map(([titulo, texto]) => (
-        <div key={titulo} className="pn-card pn-breve">
-          <span className="pn-selo">em breve</span>
-          <strong>{titulo}</strong>
-          <span>{texto}</span>
+      <div className="pn-card pn-item">
+        <div style={{ display: "grid", gap: 4 }}>
+          <strong>Blog</strong>
+          <span>Escreva para o blog público ou só para os revendedores.</span>
         </div>
-      ))}
-    </div>
+        <div className="pn-item__acoes">
+          <Link href="/painel/blog/novo" className="pn-btn">
+            Novo post
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }
 

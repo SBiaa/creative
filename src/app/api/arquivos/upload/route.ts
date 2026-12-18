@@ -15,6 +15,14 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
+        // Imagens do blog: até 4 MB, porque são servidas por uma função.
+        if (pathname.startsWith("blog/")) {
+          return {
+            addRandomSuffix: false,
+            maximumSizeInBytes: 4 * 1024 * 1024,
+            allowedContentTypes: ["image/jpeg", "image/png", "image/webp", "image/gif"],
+          };
+        }
         if (!pathname.startsWith("arquivos/")) throw new Error("Caminho inválido");
         return {
           addRandomSuffix: false,

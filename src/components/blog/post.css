@@ -1,0 +1,52 @@
+/* Texto do post: igual no blog público, no painel e dentro do editor. */
+.post-corpo {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.post-corpo > :first-child { margin-top: 0; }
+.post-corpo p { margin: 0 0 1.1em; }
+.post-corpo h2,
+.post-corpo h3 {
+  color: var(--blue);
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 1.6em 0 0.5em;
+}
+.post-corpo h2 { font-family: var(--font-hand); font-size: 34px; font-weight: 400; }
+.post-corpo h3 { font-size: 21px; }
+.post-corpo a { color: var(--blue); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.post-corpo ul,
+.post-corpo ol { padding-left: 1.4em; margin: 0 0 1.1em; }
+.post-corpo li { margin: 0.3em 0; }
+.post-corpo li p { margin: 0; }
+.post-corpo blockquote {
+  margin: 1.4em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 4px solid var(--orange);
+  font-style: italic;
+  color: var(--ink);
+}
+.post-corpo img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 18px;
+  margin: 1.4em 0;
+}
+.post-corpo hr { border: 0; border-top: 2px dashed var(--sand, #e4d9c2); margin: 2em 0; }
+
+.artigo { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+.artigo__meta { font-size: 14px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.artigo__titulo {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  color: var(--blue);
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.02;
+  margin: 0;
+  text-wrap: balance;
+}
+.artigo__resumo { font-size: 20px; line-height: 1.5; margin: 0; color: var(--ink); text-wrap: pretty; }
+.artigo__capa { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 24px; display: block; }

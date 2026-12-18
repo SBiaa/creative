@@ -45,6 +45,7 @@ async function Topo() {
         { href: "/painel/mensagens", rotulo: "Mensagens", conta: conta.mensagens },
         { href: "/painel/avisos", rotulo: "Avisos" },
         { href: "/painel/arquivos", rotulo: "Arquivos" },
+        { href: "/painel/blog", rotulo: "Blog" },
       ]
     : [
         { href: "/painel", rotulo: "Início" },
@@ -52,6 +53,7 @@ async function Topo() {
         { href: "/painel/comissoes", rotulo: "Comissões" },
         { href: "/painel/avisos", rotulo: "Avisos", conta: conta.avisos },
         { href: "/painel/arquivos", rotulo: "Arquivos" },
+        { href: "/painel/blog", rotulo: "Conteúdos" },
         { href: "/painel/mensagens", rotulo: "Dúvidas e ideias", conta: conta.mensagens },
       ];
   return (
