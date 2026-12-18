@@ -2,27 +2,45 @@
 
 import { useState, type FormEvent } from "react";
 import { salvarCadastro } from "@/app/revenda/actions";
+import { camposDoCadastro, mensagemWhatsCadastro, validarCadastro } from "@/lib/cadastro";
 import { site, whatsappLink } from "@/lib/site";
 import { PhotoSlot, Polaroid } from "./ui";
 
-export function Cadastro() {
-  const [sent, setSent] = useState(false);
+type Estado = "livre" | "enviando" | "enviado" | "erro";
 
-  // Salva o cadastro no painel e abre o WhatsApp da !Creative já com os dados.
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+export function Cadastro() {
+  const [estado, setEstado] = useState<Estado>("livre");
+  const [erro, setErro] = useState("");
+
+  // Confere os dados, abre o WhatsApp da !Creative já com eles e salva o
+  // cadastro no painel. Mesmo fluxo do formulário da /revenda.
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (estado === "enviando") return;
     const data = new FormData(e.currentTarget);
-    const nome = String(data.get("nome") ?? "").trim();
-    const whatsapp = String(data.get("whatsapp") ?? "").trim();
-    const cidade = String(data.get("cidade") ?? "").trim();
-    const text =
-      `Oi! Quero ser revendedor(a) da !Creative e receber o catálogo do mês.\n\n` +
-      `Nome: ${nome}\nWhatsApp: ${whatsapp}\nCidade: ${cidade}`;
-    window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    const campos = camposDoCadastro(data);
+    const invalido = validarCadastro(campos);
+    if (invalido) {
+      setErro(invalido);
+      setEstado("erro");
+      return;
+    }
+    // Abre a aba antes de qualquer await, senão o navegador bloqueia.
+    window.open(whatsappLink(mensagemWhatsCadastro(campos)), "_blank", "noopener,noreferrer");
     data.set("origem", "home");
-    // Se o banco falhar, o WhatsApp já abriu: o contato não se perde.
-    salvarCadastro(data).catch(() => {});
-    setSent(true);
+    setEstado("enviando");
+    try {
+      const r = await salvarCadastro(data);
+      if (r.ok) {
+        setEstado("enviado");
+      } else {
+        setErro(r.erro);
+        setEstado("erro");
+      }
+    } catch {
+      // Sem conexão com o banco: o WhatsApp já abriu, então o contato não se perde.
+      setEstado("enviado");
+    }
   }
 
   return (
@@ -80,13 +98,31 @@ export function Cadastro() {
               placeholder="Onde você vai revender"
             />
           </label>
-          <button type="submit" className="btn btn--orange" style={{ justifyContent: "center" }}>
-            Quero receber o catálogo
+          <label className="field">
+            <span>
+              E-mail <span className="field__opc">(opcional, pra acessar o painel de revendedor)</span>
+            </span>
+            <input type="email" name="email" autoComplete="email" maxLength={200} placeholder="voce@email.com" />
+          </label>
+          <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
+          <button
+            type="submit"
+            className="btn btn--orange"
+            style={{ justifyContent: "center" }}
+            disabled={estado === "enviando"}
+          >
+            {estado === "enviando" ? "Enviando…" : "Quero receber o catálogo do mês"}
           </button>
-          {sent && (
-            <p role="status" className="lead" style={{ fontSize: 15, textAlign: "center" }}>
-              Abrimos o WhatsApp pra você enviar o cadastro. Se não abriu, é só
-              chamar direto abaixo.
+          <p className="form__nota">Ao enviar, abrimos o WhatsApp com a sua mensagem pronta.</p>
+          {estado === "enviado" && (
+            <p role="status" className="form__status">
+              Cadastro recebido! Agora é só apertar enviar no WhatsApp. A gente te responde por lá e, quando
+              aprovar, manda o link pra você entrar no painel.
+            </p>
+          )}
+          {estado === "erro" && (
+            <p role="alert" className="form__status form__status--erro">
+              {erro}
             </p>
           )}
           <a className="form__whats" href={whatsappLink()}>

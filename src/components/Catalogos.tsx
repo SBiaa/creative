@@ -1,3 +1,4 @@
+import { whatsappLink } from "@/lib/site";
 import { PhotoSlot } from "./ui";
 
 export function Catalogos() {
@@ -33,7 +34,7 @@ export function Catalogos() {
             />
           </div>
           <a className="btn btn--orange btn--sm" href="#cadastro">
-            Ver catálogo de dezembro
+            Receber o catálogo de dezembro
           </a>
         </div>
 
@@ -52,8 +53,11 @@ export function Catalogos() {
               color="#D9D4C8"
             />
           </div>
-          <a className="btn btn--outline btn--sm" href="#cadastro">
-            Ver catálogo empresas
+          <a
+            className="btn btn--outline btn--sm"
+            href={whatsappLink("Oi! Tenho uma empresa e quero ver o catálogo de kits e brindes da !Creative.")}
+          >
+            Pedir o catálogo empresas no WhatsApp
           </a>
         </div>
 
@@ -78,7 +82,7 @@ export function Catalogos() {
             <div className="cover__kicker">coleção nova em breve</div>
           </div>
           <a className="btn btn--outline btn--sm" href="#cadastro">
-            Quero receber primeiro
+            Quero receber o próximo primeiro
           </a>
         </div>
       </div>

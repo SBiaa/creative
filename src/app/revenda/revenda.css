@@ -103,6 +103,22 @@
   padding: 12px 24px;
 }
 
+.rv-hdr__acoes {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.rv-hdr__entrar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--rv-blue);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ---------- hero ---------- */
 .rv-hero {
   padding-top: 48px;
@@ -481,8 +497,8 @@
 .rv-step__n {
   font-size: 48px;
   line-height: 1;
-  color: var(--rv-orange);
-  -webkit-text-stroke: 1px #c96a00;
+  /* Laranja escurecido: o #ff8d0b dava 2,2:1 sobre o creme. */
+  color: #b85f00;
 }
 
 .rv-step strong {
@@ -640,7 +656,7 @@
   font-family: var(--font-chelsea);
   font-size: 17px;
   padding: 12px 14px;
-  border: 2px solid #00348f55;
+  border: 2px solid #00348f99; /* ≥ 3:1 sobre o branco */
   border-radius: 12px;
   background: #fff;
   min-height: 48px;
@@ -659,6 +675,13 @@
   margin: 0;
   font-size: 15px;
   text-align: center;
+}
+
+.rv-form__nota {
+  margin: -6px 0 0;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0.85;
 }
 
 .rv-form__whats {
@@ -1073,4 +1096,56 @@
 .rv-form .rv-btn:disabled {
   opacity: 0.7;
   cursor: progress;
+}
+
+/* ---------- barra fixa no celular ---------- */
+/* Depois do hero, a página passava ~5.000 px sem nenhum botão de ação. */
+.rv-barra {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .rv-barra {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(254, 249, 239, 0.96);
+    border-top: 2px solid var(--rv-blue);
+    transform: translateY(110%);
+    transition: transform 220ms var(--rv-ease-out);
+  }
+  .rv-barra[data-visivel] {
+    transform: translateY(0);
+  }
+  .rv-barra__cta {
+    flex: 1;
+    min-height: 48px;
+    font-size: 18px;
+  }
+  .rv-barra__whats {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--rv-blue);
+    color: var(--rv-cream);
+  }
+  /* A barra não pode cobrir o fim da página. */
+  .rv-footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .rv-barra {
+    transition: none;
+  }
 }

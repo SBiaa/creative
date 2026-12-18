@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BarraFixa } from "@/components/revenda/BarraFixa";
 import { FormCadastro } from "@/components/revenda/FormCadastro";
 import { ContaAte, Revelar } from "@/components/revenda/Revelar";
 import { Rasgo } from "@/components/revenda/Rasgo";
@@ -8,10 +9,21 @@ import { VitrineProdutos } from "@/components/revenda/VitrineProdutos";
 import { site, whatsappLink } from "@/lib/site";
 import "./revenda.css";
 
+const TITULO = "Seja revendedor(a) !Creative — presente exclusivo, só você";
+const DESCRICAO =
+  "Revenda canecas, almofadas, chaveiros, chinelos e squeezes com arte exclusiva. Catálogo novo todo mês e a partir de 20% de lucro por pedido.";
+
 export const metadata: Metadata = {
-  title: "Seja revendedor(a) !Creative — presente exclusivo, só você",
-  description:
-    "Revenda canecas, almofadas, chaveiros, chinelos e squeezes com arte exclusiva. Catálogo novo todo mês e a partir de 20% de lucro por pedido.",
+  title: TITULO,
+  description: DESCRICAO,
+  openGraph: {
+    title: TITULO,
+    description: DESCRICAO,
+    siteName: "!Creative studio",
+    locale: "pt_BR",
+    type: "website",
+    url: "/revenda",
+  },
 };
 
 const LUCRO_PCT = 20;
@@ -65,9 +77,14 @@ export default function RevendaPage() {
           </span>
           <span className="rv-logo__studio rv-mono">studio</span>
         </Link>
-        <a className="rv-btn rv-hdr-cta" href="#cadastro">
-          Quero revender
-        </a>
+        <div className="rv-hdr__acoes">
+          <Link className="rv-hdr__entrar" href="/entrar">
+            Entrar
+          </Link>
+          <a className="rv-btn rv-hdr-cta" href="#cadastro">
+            Quero revender
+          </a>
+        </div>
       </header>
 
       <main>
@@ -212,6 +229,8 @@ export default function RevendaPage() {
 
         <Rasgo id="6" line="A" ghost="C" seed={44} color="#1f1f22" background="#00348f" />
       </main>
+
+      <BarraFixa />
 
       <footer className="rv-footer">
         <div className="rv-wrap rv-footer__inner">

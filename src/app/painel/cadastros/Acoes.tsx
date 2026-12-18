@@ -48,7 +48,14 @@ export function Acoes({ id, nome, whatsapp, email, status: statusInicial, temAce
           </button>
         )}
         {status !== "aprovado" && status !== "recusado" && (
-          <button type="button" className="pn-btn pn-btn--linha" disabled={pendente} onClick={() => status_("recusado")}>
+          <button
+            type="button"
+            className="pn-btn pn-btn--linha"
+            disabled={pendente}
+            onClick={() => {
+              if (window.confirm(`Recusar o cadastro de ${primeiroNome}? Dá pra reabrir depois.`)) status_("recusado");
+            }}
+          >
             Recusar
           </button>
         )}

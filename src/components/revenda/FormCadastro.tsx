@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { salvarCadastro } from "@/app/revenda/actions";
+import { camposDoCadastro, mensagemWhatsCadastro, validarCadastro } from "@/lib/cadastro";
 import { site, whatsappLink } from "@/lib/site";
 
 type Estado = "livre" | "enviando" | "enviado" | "erro";
@@ -16,16 +17,19 @@ export function FormCadastro() {
     e.preventDefault();
     if (estado === "enviando") return;
     const data = new FormData(e.currentTarget);
-    const nome = String(data.get("nome") ?? "").trim();
-    const whatsapp = String(data.get("whatsapp") ?? "").trim();
-    const cidade = String(data.get("cidade") ?? "").trim();
-    const text =
-      `Oi! Quero ser revendedor(a) da !Creative e receber o catálogo do mês.\n\n` +
-      `Nome: ${nome}\nWhatsApp: ${whatsapp}\nCidade: ${cidade}`;
+    const campos = camposDoCadastro(data);
+    // Confere antes de abrir o WhatsApp: depois que o app abre, a pessoa não vê
+    // mais o aviso de erro na página.
+    const invalido = validarCadastro(campos);
+    if (invalido) {
+      setErro(invalido);
+      setEstado("erro");
+      return;
+    }
 
     // Abre a aba antes de esperar o servidor: depois de um await o navegador
     // bloqueia a janela nova.
-    window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    window.open(whatsappLink(mensagemWhatsCadastro(campos)), "_blank", "noopener,noreferrer");
     setEstado("enviando");
     try {
       const r = await salvarCadastro(data);
@@ -56,16 +60,18 @@ export function FormCadastro() {
         <input type="text" name="cidade" autoComplete="address-level2" required maxLength={120} placeholder="Onde você mora?" />
       </label>
       <label className="rv-field">
-        E-mail <span className="rv-field__opc">(pra acessar o painel de revendedor)</span>
+        E-mail <span className="rv-field__opc">(opcional, pra acessar o painel de revendedor)</span>
         <input type="email" name="email" autoComplete="email" maxLength={200} placeholder="voce@email.com" />
       </label>
       <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="rv-hp" />
       <button type="submit" className="rv-btn" disabled={estado === "enviando"}>
-        {estado === "enviando" ? "Enviando…" : "Quero receber o catálogo"}
+        {estado === "enviando" ? "Enviando…" : "Quero receber o catálogo do mês"}
       </button>
+      <p className="rv-form__nota">Ao enviar, abrimos o WhatsApp com a sua mensagem pronta.</p>
       {estado === "enviado" && (
         <p role="status" className="rv-form__status">
-          Cadastro recebido! Abrimos o WhatsApp pra você mandar a mensagem. Se não abriu, chama direto abaixo.
+          Cadastro recebido! Agora é só apertar enviar no WhatsApp. A gente te responde por lá e, quando aprovar,
+          manda o link pra você entrar no painel.
         </p>
       )}
       {estado === "erro" && (

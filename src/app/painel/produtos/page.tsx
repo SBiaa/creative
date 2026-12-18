@@ -40,7 +40,7 @@ async function Catalogo() {
     <>
       <section className="pn-card" style={{ display: "grid", gap: 12 }}>
         <h2>Novo produto</h2>
-        <LinhaProduto categorias={categorias} />
+        <LinhaProduto categorias={categorias} ativo />
       </section>
       {categorias.map((cat) => (
         <section key={cat} className="pn-card" style={{ display: "grid", gap: 8 }}>

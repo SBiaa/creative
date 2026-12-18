@@ -1,6 +1,7 @@
 "use server";
 
 import { avisarNovoCadastro } from "@/lib/avisos-email";
+import { camposDoCadastro, validarCadastro } from "@/lib/cadastro";
 import { pool } from "@/lib/db";
 
 export type ResultadoCadastro = { ok: true } | { ok: false; erro: string };
@@ -15,19 +16,12 @@ export async function salvarCadastro(data: FormData): Promise<ResultadoCadastro>
   // Campo escondido: só robôs preenchem.
   if (campo(data, "site", 200)) return { ok: true };
 
-  const nome = campo(data, "nome", 120);
-  const whatsapp = campo(data, "whatsapp", 30);
-  const cidade = campo(data, "cidade", 120);
-  const email = campo(data, "email", 200).toLowerCase();
+  const { nome, whatsapp, cidade, email } = camposDoCadastro(data);
   const origem = campo(data, "origem", 20) === "home" ? "home" : "revenda";
 
+  const erro = validarCadastro({ nome, whatsapp, cidade, email });
+  if (erro) return { ok: false, erro };
   const digitos = whatsapp.replace(/\D/g, "");
-  if (!nome || !cidade || digitos.length < 10 || digitos.length > 13) {
-    return { ok: false, erro: "Confira nome, WhatsApp com DDD e cidade." };
-  }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, erro: "Esse e-mail parece incompleto." };
-  }
 
   // Mesmo WhatsApp mandando de novo: atualiza o cadastro que ainda está aberto
   // em vez de criar outro.

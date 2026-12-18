@@ -23,10 +23,15 @@ export function Header({ base = "" }: { base?: string }) {
     <header className="container header">
       <Logo href={base || "#"} />
       <nav className="nav" aria-label="Principal">
-        <a href={`${base}#catalogos`}>Catálogos</a>
-        <a href={`${base}#produtos`}>Produtos</a>
-        <a href={`${base}#como-funciona`}>Como funciona</a>
-        <Link href="/blog">Blog</Link>
+        <a className="nav__secao" href={`${base}#catalogos`}>Catálogos</a>
+        <a className="nav__secao" href={`${base}#produtos`}>Produtos</a>
+        <a className="nav__secao" href={`${base}#como-funciona`}>Como funciona</a>
+        <Link className="nav__secao" href="/blog">
+          Blog
+        </Link>
+        <Link className="nav__entrar" href="/entrar">
+          Entrar
+        </Link>
         <a className="nav__cta" href={`${base}#cadastro`}>
           Quero revender
         </a>

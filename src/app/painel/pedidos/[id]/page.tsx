@@ -112,7 +112,18 @@ async function Detalhe({ params, searchParams }: PageProps<"/painel/pedidos/[id]
 
       {!pago && (equipe || p.status === "recebido") && p.status !== "cancelado" && (
         <div className="pn-item__acoes" style={{ justifyContent: "flex-start" }}>
-          {equipe && proximo && <MudarStatus id={p.id} status={proximo.status} rotulo={proximo.acao} />}
+          {equipe && proximo && (
+            <MudarStatus
+              id={p.id}
+              status={proximo.status}
+              rotulo={proximo.acao}
+              confirmar={
+                proximo.status === "entregue"
+                  ? "Marcar como entregue? A comissão deste pedido passa a contar para o pagamento do mês."
+                  : undefined
+              }
+            />
+          )}
           <MudarStatus
             id={p.id}
             status="cancelado"

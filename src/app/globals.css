@@ -7,6 +7,7 @@
   --cream: #fef9ef;
   --cream-deep: #f6ecd8;
   --sand: #e4d9c2;
+  --field-border: #8a7f6a;
   --ink: #1e1e24;
   --ink-soft: #3a3a44;
   --white: #ffffff;
@@ -44,9 +45,20 @@ a:hover {
   color: #002566;
 }
 
+/* Foco em azul sobre o creme (10,6:1). Nos blocos escuros o azul some, então
+   lá o foco volta para a turquesa (5:1 sobre o azul). */
 :focus-visible {
-  outline: 3px solid var(--teal);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
+}
+
+.strip :focus-visible,
+.cover--blue :focus-visible,
+.cover--ink :focus-visible,
+.why :focus-visible,
+.earn :focus-visible,
+.footer :focus-visible {
+  outline-color: var(--teal);
 }
 
 h1,
@@ -215,8 +227,27 @@ p {
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--blue);
   text-decoration: none;
+}
+
+.nav a.nav__entrar {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* No celular o menu quebrava em 3 linhas antes do título. Os atalhos de seção
+   saem (a página é rolada de qualquer jeito); ficam Entrar e o botão. */
+@media (max-width: 560px) {
+  .nav a.nav__secao {
+    display: none;
+  }
+  .nav {
+    gap: 16px;
+  }
 }
 
 .nav a.nav__cta {
@@ -795,11 +826,37 @@ p {
   color: var(--blue);
 }
 
+.field__opc {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.form__nota,
+.form__status {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.form__nota {
+  margin-top: -8px;
+  font-size: 14px;
+}
+
+.form__status--erro {
+  color: #7a3d00;
+  background: #fff3e0;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
 .field input {
   min-height: 52px;
   padding: 0 16px;
   border-radius: 12px;
-  border: 2px solid var(--sand);
+  /* Borda com contraste ≥ 3:1 sobre o creme (WCAG 1.4.11). */
+  border: 2px solid var(--field-border);
   background: var(--cream);
   font: inherit;
   font-size: 16px;
