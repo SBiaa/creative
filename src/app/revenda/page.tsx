@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { FormCadastro } from "@/components/revenda/FormCadastro";
 import { ContaAte, Revelar } from "@/components/revenda/Revelar";
@@ -250,28 +251,28 @@ function HeroCanecas() {
         <path d="M300,60 C350,86 372,140 360,190" fill="none" stroke="#17c3b2" strokeWidth="6" strokeLinecap="round" />
       </svg>
       <figure className="rv-mug rv-mug--generic">
-        <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
-          <path d="M110 55 q30 0 30 25 t-30 25" fill="none" stroke="#9a9a9a" strokeWidth="10" />
-          <rect x="20" y="30" width="95" height="105" rx="10" fill="#c8c8c8" stroke="#9a9a9a" strokeWidth="4" />
-          <text x="67" y="90" textAnchor="middle" fontFamily="sans-serif" fontSize="14" fill="#555">
-            BOM DIA
-          </text>
-        </svg>
+        <Image
+          src="/revenda/caneca-generica.png"
+          alt="Caneca branca genérica escrito “Bom dia!”"
+          width={170}
+          height={170}
+          priority
+          className="rv-mug__foto"
+        />
         <figcaption className="rv-mono" style={{ color: "#555" }}>
           a genérica
         </figcaption>
       </figure>
       <figure className="rv-mug rv-mug--exclusive">
         <span className="rv-mug__badge rv-mono">EXCLUSIVA</span>
-        <svg width="210" height="210" viewBox="0 0 150 150" aria-hidden="true">
-          <path d="M110 55 q32 0 32 25 t-32 25" fill="none" stroke="#00348f" strokeWidth="10" />
-          <rect x="18" y="25" width="97" height="112" rx="10" fill="#00348f" />
-          <circle cx="40" cy="48" r="10" fill="#17c3b2" />
-          <path d="M28 120 q20 -22 40 0 t40 0" fill="none" stroke="#ff8d0b" strokeWidth="6" />
-          <text x="66" y="98" textAnchor="middle" fontFamily="var(--font-display), cursive" fontSize="48" fill="#fef9ef">
-            <tspan fill="#ff8d0b">!</tspan>C
-          </text>
-        </svg>
+        <Image
+          src="/revenda/caneca-creative.png"
+          alt="Caneca !Creative com gato emburrado e a frase “Bom dia pra quem?”"
+          width={200}
+          height={200}
+          priority
+          className="rv-mug__foto"
+        />
         <figcaption className="rv-mono" style={{ color: "#00348f" }}>
           a !Creative
         </figcaption>

@@ -200,6 +200,21 @@
   font-size: 15px;
 }
 
+/* Foto com fundo branco: multiply faz o branco sumir sobre o blob pêssego.
+   Fica no figure (e não na img) porque a opacidade/animação dele isolaria o blend. */
+.rv-mug__foto {
+  display: block;
+  height: auto;
+}
+.rv-mug--generic {
+  mix-blend-mode: multiply;
+}
+/* A exclusiva vem com fundo de estúdio: vira um "card" de foto de produto. */
+.rv-mug--exclusive .rv-mug__foto {
+  border-radius: 22px;
+  border: 5px solid #fff;
+  box-shadow: 0 14px 30px rgba(0, 52, 143, 0.22);
+}
 .rv-mug__badge {
   position: absolute;
   top: -18px;
@@ -791,7 +806,8 @@
     flex: 0 1 auto;
     min-width: 0;
   }
-  .rv-mug svg {
+  .rv-mug svg,
+  .rv-mug__foto {
     max-width: 100%;
     height: auto;
   }
