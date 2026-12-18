@@ -108,3 +108,65 @@ select * from (values
   ('Squeezes', 'Opções de tampa', '/revenda/squeeze-tampas.jpg', 51)
 ) as v(categoria, nome, imagem, ordem)
 where not exists (select 1 from produto);
+
+-- ── Fase 3: arquivos, avisos e mensagens ──────────────────────────────
+
+-- Os arquivos ficam no Vercel Blob (privado); aqui só o registro.
+create table if not exists arquivo (
+  id            uuid primary key default gen_random_uuid(),
+  titulo        text not null,
+  descricao     text,
+  categoria     text not null default 'outros'
+                check (categoria in ('catalogo', 'divulgacao', 'outros')),
+  pathname      text not null unique,
+  nome_arquivo  text not null,
+  tamanho       bigint not null default 0,
+  tipo          text,
+  criado_por    text references "user"(id) on delete set null,
+  created_at    timestamptz not null default now()
+);
+
+create index if not exists arquivo_categoria_idx on arquivo (categoria, created_at desc);
+
+create table if not exists aviso (
+  id          uuid primary key default gen_random_uuid(),
+  titulo      text not null,
+  texto       text not null,
+  fixado      boolean not null default false,
+  autor_id    text references "user"(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+
+-- Dúvidas, sugestões e ideias: uma conversa por assunto.
+create table if not exists conversa (
+  id             uuid primary key default gen_random_uuid(),
+  revendedor_id  text not null references "user"(id) on delete cascade,
+  tipo           text not null check (tipo in ('duvida', 'sugestao', 'ideia')),
+  assunto        text not null,
+  status         text not null default 'aberta' check (status in ('aberta', 'respondida', 'fechada')),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+create index if not exists conversa_revendedor_idx on conversa (revendedor_id, updated_at desc);
+create index if not exists conversa_status_idx on conversa (status, updated_at desc);
+
+create table if not exists conversa_mensagem (
+  id           uuid primary key default gen_random_uuid(),
+  conversa_id  uuid not null references conversa(id) on delete cascade,
+  autor_id     text references "user"(id) on delete set null,
+  da_equipe    boolean not null default false,
+  texto        text not null,
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists conversa_mensagem_idx on conversa_mensagem (conversa_id, created_at);
+
+-- Até quando cada pessoa já viu algo ('avisos', 'conversa:<id>'), para
+-- mostrar o que é novo.
+create table if not exists leitura (
+  user_id  text not null references "user"(id) on delete cascade,
+  chave    text not null,
+  lido_em  timestamptz not null default now(),
+  primary key (user_id, chave)
+);

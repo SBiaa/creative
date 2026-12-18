@@ -414,3 +414,68 @@
   .pn-item-linha { grid-template-columns: 1fr 80px; }
   .pn-item-linha > :nth-child(3) { grid-column: 1; }
 }
+
+/* ── Fase 3: arquivos, avisos, mensagens ─────────────────────────────── */
+.pn-nav__conta {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pn-selo--novo { background: #fff0d9; color: #8a4b00; font-weight: 600; }
+.pn-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+
+.pn-tipos { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-tipos legend { font-size: 14px; margin-bottom: 8px; padding: 0; }
+.pn-tipos label { cursor: pointer; }
+.pn-tipos input { position: absolute; opacity: 0; pointer-events: none; }
+.pn-tipos span {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--pn-line);
+  background: var(--white);
+  transition: background-color 200ms var(--pn-ease), color 200ms var(--pn-ease), border-color 200ms var(--pn-ease);
+}
+.pn-tipos input:checked + span { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.pn-tipos input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.pn-conversa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.pn-status--c-aberta { background: #fff0d9; color: #8a4b00; }
+.pn-status--c-respondida { background: #e3f6ec; color: #145c34; }
+.pn-status--c-fechada { background: #f1eeea; color: #6b6457; }
+
+.pn-chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pn-msg {
+  max-width: min(640px, 92%);
+  padding: 14px 18px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--white);
+  border: 1px solid var(--pn-line);
+}
+.pn-msg--equipe {
+  justify-self: end;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--blue-soft);
+  border-color: transparent;
+}
+.pn-msg__quem { font-size: 12px; color: var(--pn-muted); margin-bottom: 6px; }
+
+@media (max-width: 720px) {
+  .pn-conversa { grid-template-columns: 1fr; }
+}

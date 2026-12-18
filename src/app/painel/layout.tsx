@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "@/components/painel/painel.css";
 import { Menu, type ItemMenu } from "@/components/painel/Menu";
 import { Sair } from "@/components/painel/Sair";
+import { contadoresMenu } from "@/lib/leitura";
 import { ehEquipe } from "@/lib/papeis";
 import { getSessao } from "@/lib/sessao";
 
@@ -32,18 +33,26 @@ export default function PainelLayout({ children }: LayoutProps<"/painel">) {
 async function Topo() {
   const sessao = await getSessao();
   if (!sessao) return null;
-  const itens: ItemMenu[] = ehEquipe(sessao.user.role)
+  const equipe = ehEquipe(sessao.user.role);
+  const conta = await contadoresMenu(sessao.user.id, equipe);
+  const itens: ItemMenu[] = equipe
     ? [
         { href: "/painel", rotulo: "Início" },
         { href: "/painel/cadastros", rotulo: "Cadastros" },
         { href: "/painel/pedidos", rotulo: "Pedidos" },
         { href: "/painel/comissoes", rotulo: "Comissões" },
         { href: "/painel/produtos", rotulo: "Produtos" },
+        { href: "/painel/mensagens", rotulo: "Mensagens", conta: conta.mensagens },
+        { href: "/painel/avisos", rotulo: "Avisos" },
+        { href: "/painel/arquivos", rotulo: "Arquivos" },
       ]
     : [
         { href: "/painel", rotulo: "Início" },
         { href: "/painel/pedidos", rotulo: "Meus pedidos" },
         { href: "/painel/comissoes", rotulo: "Comissões" },
+        { href: "/painel/avisos", rotulo: "Avisos", conta: conta.avisos },
+        { href: "/painel/arquivos", rotulo: "Arquivos" },
+        { href: "/painel/mensagens", rotulo: "Dúvidas e ideias", conta: conta.mensagens },
       ];
   return (
     <>
